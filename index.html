@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flippers</title>
+<meta name="description" content="Tables de flipper jouables dans le navigateur.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23aeb8c1'/><circle cx='11' cy='10' r='4' fill='white'/></svg>">
+
+<script>
+/* ────────────────────────────────────────────────────────────────
+   LISTE DES TABLES : ajouter une ligne par table, c'est tout.
+
+   dossier : nom exact du dossier (GitHub Pages distingue majuscules et minuscules)
+   titre   : nom affiché
+   note    : petit texte sous le titre (facultatif)
+
+   Image   : covers/<dossier>.jpg, de préférence carrée (facultative :
+             sans image, le titre est affiché à la place)
+   ──────────────────────────────────────────────────────────────── */
+const TABLES = [
+  { dossier: "speeddevils2026", titre: "Speed Devils (2026)", note: "Pinball Fantasies recreation" },
+];
+</script>
+
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0f13;
+    --surface: #141a20;
+    --line: #2a333c;
+    --text: #e7ecf1;
+    --muted: #a1aeb8;
+    --dmd: #ffb655;
+    --dmd-bg: #140a02;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto;
+    max-width: 1120px;
+    min-height: 100vh;
+    padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 40px) 32px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 5vw, 48px);
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+
+  /* Bandeau façon afficheur à points */
+  header {
+    padding: clamp(20px, 4vw, 36px) 16px;
+    text-align: center;
+    background: var(--dmd-bg) radial-gradient(#3a2208 1.1px, transparent 1.4px) 0 0 / 4px 4px;
+    border: 1px solid #4d3314;
+    border-radius: 10px;
+    box-shadow: inset 0 0 40px #000;
+  }
+  h1 {
+    margin: 0;
+    font: 900 clamp(44px, 12vw, 112px)/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    text-transform: uppercase;
+    color: transparent;
+    background: radial-gradient(var(--dmd) 1.5px, #7a4a12 1.9px) 0 0 / 4px 4px;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 320px));
+    justify-content: center;
+    align-content: start;
+    gap: 28px;
+  }
+  .table {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: transform .18s, border-color .18s, box-shadow .18s;
+  }
+  .table:hover, .table:focus-visible {
+    border-color: var(--dmd);
+    box-shadow: 0 10px 36px #ffb65533;
+    transform: translateY(-4px);
+  }
+  .table:focus-visible { outline: 2px solid var(--dmd); outline-offset: 3px; }
+  .cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 20px;
+    text-align: center;
+    font: 700 26px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--dmd);
+    background: var(--dmd-bg);
+  }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .info { padding: 16px 18px 18px; }
+  h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+  .info p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  footer { color: var(--muted); font-size: 14px; text-align: center; }
+  footer p { margin: 0 0 6px; }
+  kbd {
+    padding: 1px 6px;
+    font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) { .table { transition: none; } .table:hover, .table:focus-visible { transform: none; } }
+</style>
+</head>
+<body>
+  <header><h1>Flippers</h1></header>
+
+  <main id="tables"></main>
+
+  <footer>
+    <p><kbd>5</kbd> crédit &ensp; <kbd>1</kbd> partie &ensp; <kbd>Q</kbd> <kbd>M</kbd> flippers (AZERTY) &ensp; <kbd>Entrée</kbd> lance-bille</p>
+    <p>Le premier chargement d'une table peut prendre un moment.</p>
+  </footer>
+
+<script>
+  const element = (tag, className, text = "") =>
+    Object.assign(document.createElement(tag), { className, textContent: text });
+
+  for (const { dossier, titre, note } of TABLES) {
+    const chemin = encodeURIComponent(dossier);
+
+    const image = element("img");
+    image.alt = "";
+    image.onerror = () => image.remove();   // sans image, le titre reste visible
+    image.src = `covers/${chemin}.jpg`;
+
+    const cover = element("div", "cover");
+    const secours = element("span", "", titre);
+    secours.ariaHidden = "true";
+    cover.append(secours, image);
+
+    const info = element("div", "info");
+    info.append(element("h2", "", titre));
+    if (note) info.append(element("p", "", note));
+
+    const lien = element("a", "table");
+    lien.href = `${chemin}/`;
+    lien.append(cover, info);
+    document.getElementById("tables").append(lien);
+  }
+</script>
+</body>
+</html>
